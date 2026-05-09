@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stylebook — Cattle Care UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: #f3f4f6;
+      color: #090b0b;
+      padding: 40px 24px;
+    }
+
+    .demo-card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+
+    .demo-card h1 {
+      margin: 0;
+      padding: 0;
+      font-size: 1.125rem;
+      font-weight: 500;
+    }
+
+    .demo-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 24px 0;
+    }
+
+    .demo-modal-header .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: #eef0f3;
+      color: #636b78;
+      font-size: 1.2rem;
+      cursor: default;
+    }
+
+    .demo-card .tabs {
+      margin-top: 8px;
+    }
+
+    .demo-note {
+      margin: 0;
+      padding: 20px 24px 24px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #484e51;
+      border-top: 1px solid #e2e5ea;
+    }
+
+    .demo-note code {
+      font-size: 13px;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      background: #eef0f3;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-card">
+    <header class="demo-modal-header" aria-label="Example modal header">
+      <h1>User Management</h1>
+      <button type="button" class="icon-btn" aria-hidden="true"><i data-lucide="x"></i></button>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Example tabs">
+      <button type="button" class="tab active" role="tab" aria-selected="true">Users</button>
+      <button type="button" class="tab" role="tab" aria-selected="false">Welfare Alerts</button>
+    </div>
+    <p class="demo-note">
+      Inactive: <code>.tab</code> — text secondary <code>#484e51</code>, regular 16/24.
+      Selected: <code>.tab.active</code> — text primary <code>#090b0b</code>, medium weight, brand underline <code>#0090d9</code>.
+    </p>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

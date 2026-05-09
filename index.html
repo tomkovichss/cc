@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #fff;
+      --text: #1a1d21;
+      --muted: #636b78;
+      --border: #e2e5ea;
+      --soft: #eef0f3;
+      --primary: #0b6bcb;
+      --primary-press: #0959a8;
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --rad-lg: 20px;
+      --rad-md: 12px;
+      --rad-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 28px 16px;
+    }
+
+    .modal {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: var(--rad-lg);
+      box-shadow: var(--shadow);
+      padding: 22px 22px 26px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-area {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 500;
+    }
+
+    .back-to-alerts {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--brand-main);
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .back-to-alerts:hover {
+      text-decoration: underline;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: var(--rad-sm);
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      background: #e6e8ec;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tabs.builder-alert-type-tabs {
+      margin: 0 -22px 18px;
+      padding: 0 12px;
+    }
+
+    .add-bar {
+      width: 100%;
+      border: none;
+      border-radius: var(--rad-md);
+      background: var(--soft);
+      padding: 16px 14px;
+      font: inherit;
+      font-weight: 500;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 14px;
+      color: #171a1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .user-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(230px, 1.6fr) 26px;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-row:last-child {
+      border-bottom: none;
+    }
+
+    .user-row:hover .user-chevron {
+      color: var(--text);
+    }
+
+    .user-name {
+      margin: 0 0 4px;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .user-phone {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.15;
+    }
+
+    .access-label {
+      color: #6b7280;
+      margin: 0 0 2px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .access-line {
+      margin: 0 0 2px;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 500;
+      background: #ecfdf5;
+      color: #047857;
+      vertical-align: middle;
+    }
+
+    .trigger-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .trigger-card {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      margin: 0;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      /* border-radius: var(--rad-md); */
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      /* background: #fbfcfd; */
+    }
+
+    .trigger-card:focus-visible {
+      outline: 2px solid var(--brand-main);
+      outline-offset: 2px;
+    }
+
+    .trigger-list .trigger-card:last-child {
+      border-bottom: none;
+    }
+
+    .trigger-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .trigger-bottom {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .trigger-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .trigger-card:hover .trigger-title {
+      color: var(--brand-main);
+    }
+
+    .trigger-meta {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .trigger-card__chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      color: #6b7280;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .trigger-card__chevron svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .trigger-card:hover .trigger-card__chevron {
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--rad-md);
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-press);
+    }
+
+    .btn.secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: var(--Border-Radius-rounded-xl, 10px);
+      background: var(--surface-depth-04, rgba(0, 0, 0, 0.04));
+      color: var(--text);
+    }
+
+    .btn.danger-soft {
+      background: #f7eded;
+      color: #cc0000;
+    }
+
+    .btn.danger-soft:hover {
+      background: #f3e3e3;
+    }
+
+    .builder-actions-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 10px;
+    }
+
+    .builder {
+      display: none;
+      margin-top: 16px;
+      /* border: 1px solid var(--border); */
+      /* border-radius: 14px; */
+      /* padding: 4px; */
+      /* background: #fff; */
+    }
+
+    .builder.show {
+      display: block;
+    }
+
+    .builder-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .builder-subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .wizard-step {
+      /* margin-bottom: 18px; */
+      padding-bottom: 24px;
+      /* border-bottom: 1px solid var(--border); */
+    }
+
+    .wizard-step:last-of-type {
+      padding-bottom: 0;
+    }
+
+    .step-title {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      position: relative;
+    }
+
+    .chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chip span {
+      display: inline-block;
+      min-width: 80px;
+      text-align: center;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--soft);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip input:checked + span {
+      border-color: var(--brand-light);
+      background: var(--brand-8);
+      color: var(--brand-main);
+    }
+
+    .chip input:focus-visible + span {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .field-group + .field-group {
+      margin-top: 12px;
+    }
+
+    .sub-label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 500;
+    }
+
+    select.select-full,
+    .input-full {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    /* Custom dropdown chevron positioned 8px further left */
+    select.select-full,
+    .select-time {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23636b78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px 16px;
+      padding-right: 36px;
+    }
+
+    select.select-full:focus,
+    .input-full:focus,
+    .select-time:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 107, 203, 0.14);
+    }
+
+    .multi-wrap {
+      max-height: 176px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+    }
+
+    .multi-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      font-size: 0.85rem;
+      border-radius: var(--rad-sm);
+    }
+
+    .multi-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      border: 1px solid var(--text-faded, #a0a7ab);
+      border-radius: 4px;
+      background: #fff;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+    }
+
+    .multi-item input[type="checkbox"]:hover,
+    .multi-item input[type="checkbox"]:active {
+      border-color: var(--text-tertiary, #666e73);
+    }
+
+    .multi-item input[type="checkbox"]::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(1);
+      background-repeat: no-repeat;
+      background-size: 12px 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 8 6' fill='none'%3E%3Cpath d='M1 3L3.2 5L7 1' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    .multi-item input[type="checkbox"]:checked {
+      border-color: var(--brand-primary, #0090d9);
+      background: var(--brand-primary, #0090d9);
+    }
+
+    .multi-item input[type="checkbox"]:checked:hover {
+      border-color: var(--brand-light, #00aaff);
+      background: var(--brand-light, #00aaff);
+    }
+
+    .multi-item input[type="checkbox"]:checked:active {
+      border-color: var(--brand-dark, #007ebd);
+      background: var(--brand-dark, #007ebd);
+    }
+
+    .multi-item input[type="checkbox"]:checked::before {
+      opacity: 1;
+    }
+
+    .multi-item input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--brand-primary, #0090d9);
+      outline-offset: 2px;
+    }
+
+    .multi-item:hover {
+      background: var(--brand-tint-05);
+    }
+
+    .days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .days-grid .chip span {
+      text-align: center;
+      padding: 9px 12px;
+    }
+
+    .time-config-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(260px, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .time-12h-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-12h-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .select-time {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px 8px;
+      font: inherit;
+      font-size: 0.88rem;
+      min-width: 64px;
+    }
+
+    .select-time-hour {
+      min-width: 112px;
+    }
+
+    .time-sep {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .help {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.79rem;
+      line-height: 1.5;
+    }
+
+    .help.help-after-days-grid {
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    .farm-recipients-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "farms-head recip-head"
+        "farms-box recip-box";
+      gap: 10px 20px;
+      align-items: start;
+    }
+
+    .farm-recipients-grid .farm-heading {
+      grid-area: farms-head;
+    }
+
+    .farm-recipients-grid .recipients-heading {
+      grid-area: recip-head;
+    }
+
+    #farms-list {
+      grid-area: farms-box;
+    }
+
+    /* Fixed height for farms + recipients pickers (override .multi-wrap max-height) */
+    #farms-list.multi-wrap,
+    #farm-recipients-slot.multi-wrap {
+      height: 240px;
+      min-height: 240px;
+      max-height: 240px;
+      box-sizing: border-box;
+    }
+
+    #farm-recipients-slot {
+      grid-area: recip-box;
+      margin: 0;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #farm-recipients-slot .recipients-empty {
+      margin: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      min-height: 0;
+    }
+
+    /* [hidden] alone loses to `display: flex` above — must force display:none */
+    #email-recipients-empty[hidden] {
+      display: none !important;
+    }
+
+    #farm-recipients-slot .recipients-list-inner {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .farm-recipients-grid .farm-heading,
+    .farm-recipients-grid .recipients-heading {
+      margin: 0;
+      align-self: start;
+    }
+
+    .delivery-panel {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .delivery-panel.active {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(110px);
+      background: #1f2937;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 40;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 760px) {
+      .time-config-row {
+        grid-template-columns: 1fr;
+      }
+
+      .days-grid .chip span {
+        padding: 10px 6px;
+        font-size: 0.82rem;
+      }
+
+      .user-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .user-name {
+        font-size: 16px;
+      }
+
+      .user-phone {
+        font-size: 14px;
+      }
+
+      .access-label {
+        font-size: 13px;
+      }
+
+      .access-line {
+        font-size: 14px;
+      }
+
+      .builder-actions-bottom {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .builder-actions-bottom .btn {
+        width: 100%;
+      }
+
+      .farm-recipients-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "farms-head"
+          "farms-box"
+          "recip-head"
+          "recip-box";
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="modal">
+    <header class="header">
+      <div class="header-title-area">
+        <h1 class="title" id="modal-page-title">User Management</h1>
+        <button type="button" class="back-to-alerts" id="back-to-alerts" hidden>← Back to alerts</button>
+      </div>
+      <button type="button" class="icon-btn" id="close-modal" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </header>
+
+    <div class="tabs" id="modal-tabs">
+      <button type="button" class="tab active" data-tab="users">Users</button>
+      <button type="button" class="tab" data-tab="triggers">Welfare Alerts</button>
+    </div>
+
+    <section id="tab-users" class="tab-panel active">
+      <button type="button" class="add-bar" id="add-user">
+        <i data-lucide="circle-plus" aria-hidden="true"></i> Add new user
+      </button>
+      <div id="user-list"></div>
+    </section>
+
+    <section id="tab-triggers" class="tab-panel">
+      <div id="triggers-overview">
+        <button type="button" class="add-bar" id="create-new-trigger">
+          <i data-lucide="circle-plus" aria-hidden="true"></i> Add Alert
+        </button>
+        <div id="existing-triggers" class="trigger-list"></div>
+      </div>
+
+      <div id="trigger-builder" class="builder">
+        <div class="wizard-step wizard-step--alert-type">
+          <div
+            class="tabs builder-alert-type-tabs"
+            id="alert-type-tabs"
+            role="tablist"
+            aria-label="Barn alert type"
+          >
+            <button
+              type="button"
+              class="tab active"
+              role="tab"
+              id="alert-type-tab-milk"
+              data-alert-type="milk"
+              aria-selected="true"
+            >
+              Milk barn alerts
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              id="alert-type-tab-calf"
+              data-alert-type="calf"
+              aria-selected="false"
+            >
+              Calf barn alerts
+            </button>
+          </div>
+          <div class="visually-hidden" aria-hidden="true">
+            <input type="radio" name="alertType" value="milk" id="alertTypeRadioMilk" checked />
+            <input type="radio" name="alertType" value="calf" id="alertTypeRadioCalf" />
+          </div>
+        </div>
+
+        <div class="wizard-step wizard-step--farms-recipients">
+          <div class="farm-recipients-grid">
+            <h3 class="step-title farm-heading">Select farms</h3>
+            <h3 class="step-title recipients-heading">Recipients</h3>
+            <div id="farms-list" class="multi-wrap"></div>
+            <div id="farm-recipients-slot" class="multi-wrap">
+              <p id="email-recipients-empty" class="recipients-empty" role="status"></p>
+              <div id="email-users" class="recipients-list-inner" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-step">
+          <h3 class="step-title">Select delivery ways</h3>
+          <div class="option-row" role="group" aria-label="Delivery methods">
+            <label class="chip">
+              <input type="checkbox" id="delivery-email" name="deliveryMethod" value="email" checked />
+              <span>Email</span>
+            </label>
+            <label class="chip">
+              <input type="checkbox" id="delivery-phone" name="deliveryMethod" value="phone" />
+              <span>Phone</span>
+            </label>
+            <label class="chip">
+              <input type="checkbox" id="delivery-whatsapp" name="deliveryMethod" value="whatsapp" />
+              <span>WhatsApp</span>
+            </label>
+          </div>
+
+          <div id="panel-phone" class="delivery-panel" data-for="phone">
+            <div class="field-group">
+              <p class="sub-label">OpenPhone destination</p>
+              <input type="text" class="input-full" id="openphone-link" placeholder="Paste OpenPhone QUO chat/group link" autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="panel-whatsapp" class="delivery-panel" data-for="whatsapp">
+            <div class="field-group">
+              <p class="sub-label">WhatsApp group ID</p>
+              <input type="text" class="input-full" id="wa-group-id" placeholder="Enter WhatsApp group ID" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-step">
+          <h3 class="step-title">Alerts language</h3>
+          <div class="option-row">
+            <label class="chip"><input type="radio" name="lang" value="en" checked /><span>English</span></label>
+            <label class="chip"><input type="radio" name="lang" value="es" /><span>Spanish</span></label>
+          </div>
+        </div>
+
+        <div class="wizard-step">
+          <h3 class="step-title">Which days do you prefer to receive alerts?</h3>
+          <div id="days-of-week" class="days-grid"></div>
+          <p class="help help-after-days-grid">
+            If you disable one of the days, you will receive alerts for the next enabled day.
+          </p>
+        </div>
+
+        <div class="wizard-step">
+          <h3 class="step-title">Select time range to trigger alerts</h3>
+          <div class="time-config-row">
+            <div>
+              <p class="sub-label">U.S. time zone</p>
+              <select class="select-full" id="alert-timezone" aria-label="Time zone for alert window">
+                <option value="America/New_York">Eastern (ET)</option>
+                <option value="America/Chicago">Central (CT)</option>
+                <option value="America/Denver">Mountain (MT)</option>
+                <option value="America/Los_Angeles" selected>Pacific (PT)</option>
+              </select>
+            </div>
+            <div>
+              <p class="sub-label">Hours (AM / PM)</p>
+              <div class="time-12h-range">
+                <div class="time-12h-group">
+                  <select id="time-start" class="select-time select-time-hour" aria-label="Start time"></select>
+                </div>
+                <span class="time-sep">to</span>
+                <div class="time-12h-group">
+                  <select id="time-end" class="select-time select-time-hour" aria-label="End time"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="help">Default window is 10 AM-2 PM in Pacific Time.</p>
+        </div>
+
+        <div class="wizard-step">
+          <div class="builder-actions-bottom">
+            <button type="button" class="btn primary" id="save-trigger">Create New Alert</button>
+            <button type="button" class="btn danger-soft" id="delete-trigger-builder">Remove alert</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="alert"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script>
+    function initLucideIcons() {
+      if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+        lucide.createIcons();
+      }
+    }
+
+    const RECIPIENTS_EMPTY_COPY =
+      "Choose one or more farms to see people you can notify. Recipients are limited to users linked to the farms you select.";
+
+    const USERS = [
+      {
+        id: "u1",
+        name: "Cindy Okonkwo",
+        phone: "+1 (989) 551-1994",
+        email: "cindy.okonkwo@example.com",
+        welfare: true,
+        farms: ["Dairy No 119 R"],
+        accessLines: ["Milk Barn, Calf Barn + Videos with Aggression", "Dairy No 119 R"],
+      },
+      {
+        id: "u6",
+        name: "Ana Morales",
+        phone: "+1 (616) 204-8812",
+        email: "ana.morales@example.com",
+        welfare: true,
+        farms: ["Dairy No 119 R"],
+        accessLines: ["Milk Barn", "Dairy No 119 R"],
+      },
+      {
+        id: "u7",
+        name: "James Liu",
+        phone: "+1 (231) 774-3092",
+        email: "james.liu@example.com",
+        welfare: true,
+        farms: ["Dairy No 119 R"],
+        accessLines: ["Calf Barn", "Dairy No 119 R"],
+      },
+      {
+        id: "u8",
+        name: "Elena Vogel",
+        phone: "+1 (517) 440-1156",
+        email: "elena.vogel@example.com",
+        welfare: false,
+        farms: ["Dairy No 119 R"],
+        accessLines: ["Reports", "Dairy No 119 R"],
+      },
+      {
+        id: "u9",
+        name: "Omar Hassan",
+        phone: "+1 (734) 902-6641",
+        email: "omar.hassan@example.com",
+        welfare: true,
+        farms: ["Dairy No 119 R"],
+        accessLines: ["Welfare dashboards", "Dairy No 119 R"],
+      },
+      {
+        id: "u2",
+        name: "Marcus Delgado",
+        phone: "+1 (415) 882-4410",
+        email: "marcus.delgado@example.com",
+        welfare: true,
+        farms: ["Dairy No 139 F"],
+        accessLines: ["Calf Barn", "Dairy No 139 F", "Welfare dashboards"],
+      },
+      {
+        id: "u10",
+        name: "Brittany Cole",
+        phone: "+1 (559) 331-7740",
+        email: "brittany.cole@example.com",
+        welfare: true,
+        farms: ["Dairy No 139 F"],
+        accessLines: ["Milk Barn", "Dairy No 139 F"],
+      },
+      {
+        id: "u11",
+        name: "Victor Sharma",
+        phone: "+1 (831) 445-2298",
+        email: "victor.sharma@example.com",
+        welfare: false,
+        farms: ["Dairy No 139 F"],
+        accessLines: ["Reports only", "Dairy No 139 F"],
+      },
+      {
+        id: "u12",
+        name: "Nina Brooks",
+        phone: "+1 (707) 612-9034",
+        email: "nina.brooks@example.com",
+        welfare: true,
+        farms: ["Dairy No 139 F"],
+        accessLines: ["Welfare alerts", "Dairy No 139 F"],
+      },
+      {
+        id: "u3",
+        name: "Priya Nandakumar",
+        phone: "+1 (602) 319-7751",
+        email: "priya.n@example.com",
+        welfare: true,
+        farms: ["Dairy No 330 G"],
+        accessLines: ["Milk Barn", "Dairy No 330 G", "Welfare alerts"],
+      },
+      {
+        id: "u13",
+        name: "Logan Pierce",
+        phone: "+1 (480) 771-4409",
+        email: "logan.pierce@example.com",
+        welfare: true,
+        farms: ["Dairy No 330 G"],
+        accessLines: ["Calf Barn", "Dairy No 330 G"],
+      },
+      {
+        id: "u14",
+        name: "Mei Chen",
+        phone: "+1 (623) 558-1207",
+        email: "mei.chen@example.com",
+        welfare: false,
+        farms: ["Dairy No 330 G"],
+        accessLines: ["Reports", "Dairy No 330 G"],
+      },
+      {
+        id: "u4",
+        name: "Derek Whitman",
+        phone: "+1 (214) 508-9033",
+        email: "derek.whitman@example.com",
+        welfare: false,
+        farms: ["Dairy No 453 T"],
+        accessLines: ["Reports only", "Dairy No 453 T"],
+      },
+      {
+        id: "u15",
+        name: "Carlos Vega",
+        phone: "+1 (469) 881-3390",
+        email: "carlos.vega@example.com",
+        welfare: true,
+        farms: ["Dairy No 453 T"],
+        accessLines: ["Milk Barn", "Dairy No 453 T"],
+      },
+      {
+        id: "u16",
+        name: "Hannah Kim",
+        phone: "+1 (972) 204-5518",
+        email: "hannah.kim@example.com",
+        welfare: true,
+        farms: ["Dairy No 453 T"],
+        accessLines: ["Welfare dashboards", "Dairy No 453 T"],
+      },
+      {
+        id: "u5",
+        name: "Sofia Ramirez",
+        phone: "+1 (305) 771-2268",
+        email: "sofia.ramirez@example.com",
+        welfare: false,
+        farms: ["Dairy No 454 C"],
+        accessLines: ["Milk Barn (view)", "Dairy No 454 C"],
+      },
+      {
+        id: "u17",
+        name: "Jake Morton",
+        phone: "+1 (904) 662-8840",
+        email: "jake.morton@example.com",
+        welfare: true,
+        farms: ["Dairy No 454 C"],
+        accessLines: ["Calf Barn", "Dairy No 454 C"],
+      },
+      {
+        id: "u18",
+        name: "Ava Thornton",
+        phone: "+1 (813) 449-7715",
+        email: "ava.thornton@example.com",
+        welfare: true,
+        farms: ["Dairy No 454 C"],
+        accessLines: ["Welfare alerts", "Dairy No 454 C"],
+      },
+    ];
+
+    const FARMS = [
+      "Dairy No 119 R",
+      "Dairy No 139 F",
+      "Dairy No 330 G",
+      "Dairy No 453 T",
+      "Dairy No 454 C",
+    ];
+
+    const DAYS = [
+      { key: "mon", label: "Mon" },
+      { key: "tue", label: "Tue" },
+      { key: "wed", label: "Wed" },
+      { key: "thu", label: "Thu" },
+      { key: "fri", label: "Fri" },
+      { key: "sat", label: "Sat" },
+      { key: "sun", label: "Sun" },
+    ];
+
+    const EXISTING_TRIGGERS = [
+      {
+        id: "t1",
+        name: "Calf Welfare Daily",
+        type: "Calf Barn",
+        delivery: "Email (Cindy, Marcus)",
+        schedule: "Mon-Fri, 10 AM-2 PM PT",
+        demoFarms: ["Dairy No 119 R", "Dairy No 139 F"],
+        demoEmailUserIds: ["u1", "u2"],
+      },
+      {
+        id: "t2",
+        name: "Milk Barn Escalation",
+        type: "Milk Barn",
+        delivery: "Phone (OpenPhone QUO group)",
+        schedule: "All week, 8 AM-6 PM CT",
+      },
+      {
+        id: "t3",
+        name: "After Hours Safety",
+        type: "Calf Barn",
+        delivery: "WhatsApp group",
+        schedule: "Fri-Sun, 6 PM-11 PM PT",
+      },
+    ];
+    let builderMode = "create";
+    let editingTriggerId = null;
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setAlertType(value) {
+      const milk = document.getElementById("alertTypeRadioMilk");
+      const calf = document.getElementById("alertTypeRadioCalf");
+      if (milk) milk.checked = value === "milk";
+      if (calf) calf.checked = value === "calf";
+      document.querySelectorAll("#alert-type-tabs .tab").forEach((btn) => {
+        const on = btn.dataset.alertType === value;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll("#modal-tabs .tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.getElementById("tab-users").classList.toggle("active", tabName === "users");
+      document.getElementById("tab-triggers").classList.toggle("active", tabName === "triggers");
+    }
+
+    function renderUsers() {
+      const list = document.getElementById("user-list");
+      list.innerHTML = USERS.map((u) => `
+        <div class="user-row">
+          <div>
+            <p class="user-name">${escapeHtml(u.name)}</p>
+            <p class="user-phone">${escapeHtml(u.phone)}</p>
+          </div>
+          <div>
+            <p class="access-label">Access to:</p>
+            ${u.accessLines.map((line) => `<p class="access-line">${escapeHtml(line)}</p>`).join("")}
+          </div>
+          <span class="user-chevron"><i data-lucide="chevron-right"></i></span>
+        </div>
+      `).join("");
+      initLucideIcons();
+    }
+
+    function getSelectedFarmNames() {
+      return getCheckedValues("#farms-list");
+    }
+
+    function getEligibleUsersForFarms(farmNames) {
+      if (!farmNames.length) return [];
+      const set = new Set(farmNames);
+      const byId = new Map();
+      USERS.forEach((u) => {
+        if (u.farms.some((f) => set.has(f))) {
+          byId.set(u.id, u);
+        }
+      });
+      return Array.from(byId.values());
+    }
+
+    function renderEmailRecipients() {
+      const farmNames = getSelectedFarmNames();
+      const emptyEl = document.getElementById("email-recipients-empty");
+      const wrap = document.getElementById("email-users");
+      const prevChecked = new Set(getCheckedValues("#email-users"));
+
+      if (farmNames.length === 0) {
+        emptyEl.textContent = RECIPIENTS_EMPTY_COPY;
+        emptyEl.hidden = false;
+        wrap.hidden = true;
+        wrap.innerHTML = "";
+        return;
+      }
+
+      const eligible = getEligibleUsersForFarms(farmNames);
+      emptyEl.textContent = "";
+      emptyEl.hidden = true;
+      wrap.hidden = false;
+      wrap.innerHTML = eligible
+        .map(
+          (u) => `
+        <label class="multi-item">
+          <input type="checkbox" name="emailUser" value="${u.id}" ${prevChecked.has(u.id) ? "checked" : ""} />
+          <span>${escapeHtml(u.name)} · ${escapeHtml(u.email)}</span>
+        </label>
+      `,
+        )
+        .join("");
+    }
+
+    function renderFarms() {
+      const el = document.getElementById("farms-list");
+      el.innerHTML = FARMS.map((f) => `
+        <label class="multi-item">
+          <input type="checkbox" name="farm" value="${escapeHtml(f)}" />
+          <span>${escapeHtml(f)}</span>
+        </label>
+      `).join("");
+      el.querySelectorAll('input[name="farm"]').forEach((inp) => {
+        inp.addEventListener("change", () => renderEmailRecipients());
+      });
+    }
+
+    function isDayCheckedByDefault(dayKey) {
+      return dayKey !== "sat" && dayKey !== "sun";
+    }
+
+    function renderDays() {
+      const el = document.getElementById("days-of-week");
+      el.innerHTML = DAYS.map((d) => `
+        <label class="chip">
+          <input type="checkbox" name="dow" value="${d.key}" ${isDayCheckedByDefault(d.key) ? "checked" : ""} />
+          <span>${d.label}</span>
+        </label>
+      `).join("");
+    }
+
+    function renderExistingTriggers() {
+      const el = document.getElementById("existing-triggers");
+      el.innerHTML = EXISTING_TRIGGERS.map((t) => `
+        <button type="button" class="trigger-card" data-edit-trigger="${t.id}" aria-label="Edit ${escapeHtml(t.name)}">
+          <div class="trigger-header">
+            <div>
+              <p class="trigger-title">${escapeHtml(t.name)}</p>
+              <p class="trigger-meta">${escapeHtml(t.type)} · ${escapeHtml(t.delivery)}</p>
+              <p class="trigger-meta">${escapeHtml(t.schedule)}</p>
+            </div>
+            <span class="trigger-card__chevron">
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </button>
+      `).join("");
+
+      el.querySelectorAll("[data-edit-trigger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = EXISTING_TRIGGERS.find((x) => x.id === btn.dataset.editTrigger);
+          openBuilder("edit", t);
+        });
+      });
+      initLucideIcons();
+    }
+
+    function updateDeliveryPanels() {
+      const emailOn = document.getElementById("delivery-email").checked;
+      const phoneOn = document.getElementById("delivery-phone").checked;
+      const waOn = document.getElementById("delivery-whatsapp").checked;
+      document.querySelectorAll(".delivery-panel").forEach((p) => {
+        const forAttr = p.dataset.for;
+        let on = false;
+        if (forAttr === "email") on = emailOn;
+        else if (forAttr === "phone") on = phoneOn;
+        else if (forAttr === "whatsapp") on = waOn;
+        p.classList.toggle("active", on);
+      });
+    }
+
+    function initHourOptions() {
+      const start = document.getElementById("time-start");
+      const end = document.getElementById("time-end");
+      for (let i = 1; i <= 12; i += 1) {
+        start.add(new Option(`${i} AM`, `${i} AM`, false, i === 10));
+      }
+      for (let i = 1; i <= 12; i += 1) {
+        start.add(new Option(`${i} PM`, `${i} PM`, false, false));
+      }
+      for (let i = 1; i <= 12; i += 1) {
+        end.add(new Option(`${i} AM`, `${i} AM`, false, false));
+      }
+      for (let i = 1; i <= 12; i += 1) {
+        end.add(new Option(`${i} PM`, `${i} PM`, false, i === 2));
+      }
+    }
+
+    function getCheckedValues(rootSelector) {
+      return Array.from(document.querySelectorAll(`${rootSelector} input:checked`)).map((i) => i.value);
+    }
+
+    function validateStep2() {
+      const emailOn = document.getElementById("delivery-email").checked;
+      const phoneOn = document.getElementById("delivery-phone").checked;
+      const waOn = document.getElementById("delivery-whatsapp").checked;
+      if (!emailOn && !phoneOn && !waOn) {
+        return "Select at least one delivery method.";
+      }
+      if (emailOn && getSelectedFarmNames().length === 0) {
+        return "Select at least one farm before choosing email recipients.";
+      }
+      if (emailOn && getCheckedValues("#email-users").length === 0) {
+        return "Select at least one recipient for email, or turn off Email.";
+      }
+      if (phoneOn && !document.getElementById("openphone-link").value.trim()) {
+        return "Enter an OpenPhone QUO chat/group link.";
+      }
+      if (waOn && !document.getElementById("wa-group-id").value.trim()) {
+        return "Enter a WhatsApp group ID.";
+      }
+      return null;
+    }
+
+    function resetBuilderDefaults() {
+      setAlertType("milk");
+      document.getElementById("delivery-email").checked = true;
+      document.getElementById("delivery-phone").checked = false;
+      document.getElementById("delivery-whatsapp").checked = false;
+      document.getElementById("openphone-link").value = "";
+      document.getElementById("wa-group-id").value = "";
+      document.getElementById("alert-timezone").value = "America/Los_Angeles";
+      document.getElementById("time-start").value = "10 AM";
+      document.getElementById("time-end").value = "2 PM";
+      document.querySelectorAll("#email-users input, #farms-list input, #days-of-week input").forEach((i) => {
+        i.checked = false;
+      });
+      DAYS.forEach((d) => {
+        const c = document.querySelector(`#days-of-week input[value='${d.key}']`);
+        if (c) c.checked = isDayCheckedByDefault(d.key);
+      });
+      document.querySelector("input[name='lang'][value='en']").checked = true;
+      renderEmailRecipients();
+      updateDeliveryPanels();
+    }
+
+    function setAlertsBuilderHeader(builderOpen) {
+      document.getElementById("modal-page-title").hidden = builderOpen;
+      document.getElementById("back-to-alerts").hidden = !builderOpen;
+    }
+
+    function openBuilder(mode, trigger) {
+      builderMode = mode;
+      editingTriggerId = mode === "edit" && trigger ? trigger.id : null;
+      document.getElementById("save-trigger").textContent =
+        editingTriggerId != null ? "Save Alert" : "Create New Alert";
+      setAlertsBuilderHeader(true);
+      document.getElementById("modal-tabs").classList.add("hidden");
+      document.getElementById("triggers-overview").style.display = "none";
+      document.getElementById("trigger-builder").classList.add("show");
+      resetBuilderDefaults();
+      if (mode === "edit") {
+        setAlertType(trigger.type === "Milk Barn" ? "milk" : "calf");
+        const d = trigger.delivery || "";
+        document.getElementById("delivery-email").checked = d.includes("Email");
+        document.getElementById("delivery-phone").checked = d.includes("Phone");
+        document.getElementById("delivery-whatsapp").checked = d.includes("WhatsApp");
+        document.getElementById("openphone-link").value = d.includes("Phone")
+          ? "https://openphone.co/quo/group/example"
+          : "";
+        document.getElementById("wa-group-id").value = d.includes("WhatsApp") ? "WA-GROUP-DEMO-001" : "";
+        document.querySelectorAll('#farms-list input[name="farm"]').forEach((inp) => {
+          inp.checked =
+            trigger.demoFarms && trigger.demoFarms.includes(inp.value);
+        });
+        renderEmailRecipients();
+        if (d.includes("Email")) {
+          const ids = trigger.demoEmailUserIds || [];
+          ids.forEach((id) => {
+            const cb = document.querySelector(`#email-users input[value="${id}"]`);
+            if (cb) cb.checked = true;
+          });
+        }
+        updateDeliveryPanels();
+      }
+      document.getElementById("delete-trigger-builder").style.display = mode === "edit" ? "inline-block" : "none";
+    }
+
+    function closeBuilder() {
+      setAlertsBuilderHeader(false);
+      document.getElementById("modal-tabs").classList.remove("hidden");
+      document.getElementById("trigger-builder").classList.remove("show");
+      document.getElementById("triggers-overview").style.display = "block";
+    }
+
+    document.querySelectorAll("#modal-tabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("#alert-type-tabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => setAlertType(btn.dataset.alertType));
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => {
+      const builderOpen = document.getElementById("trigger-builder").classList.contains("show");
+      if (builderOpen) {
+        switchTab("triggers");
+        closeBuilder();
+        return;
+      }
+      showToast("Prototype: close User Management frame.");
+    });
+    document.getElementById("add-user").addEventListener("click", () => {
+      showToast("Prototype: open Add New User form.");
+    });
+    document.getElementById("create-new-trigger").addEventListener("click", () => {
+      openBuilder("create");
+    });
+
+    document.getElementById("back-to-alerts").addEventListener("click", () => {
+      closeBuilder();
+    });
+
+    ["delivery-email", "delivery-phone", "delivery-whatsapp"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateDeliveryPanels);
+    });
+
+    document.getElementById("save-trigger").addEventListener("click", () => {
+      const err = validateStep2();
+      if (err) {
+        showToast(err);
+        return;
+      }
+      if (getCheckedValues("#farms-list").length === 0) {
+        showToast("Select at least one farm.");
+        return;
+      }
+      if (getCheckedValues("#days-of-week").length === 0) {
+        showToast("Select at least one day.");
+        return;
+      }
+      showToast("Trigger saved (simulated).");
+    });
+
+    document.getElementById("delete-trigger-builder").addEventListener("click", () => {
+      if (builderMode !== "edit" || !editingTriggerId) {
+        showToast("Open an existing trigger to delete.");
+        return;
+      }
+      const idx = EXISTING_TRIGGERS.findIndex((x) => x.id === editingTriggerId);
+      if (idx >= 0) {
+        const removed = EXISTING_TRIGGERS.splice(idx, 1)[0];
+        closeBuilder();
+        renderExistingTriggers();
+        showToast(`Deleted trigger: ${removed.name} (simulated).`);
+      }
+    });
+
+    renderUsers();
+    renderFarms();
+    renderEmailRecipients();
+    renderDays();
+    renderExistingTriggers();
+    initHourOptions();
+    updateDeliveryPanels();
+  </script>
+</body>
+</html>
